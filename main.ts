@@ -39,6 +39,14 @@ mkdirSync(outDir, { recursive: true });
 const target = join(outDir, IMAGE);
 copyFileSync(source, target);
 chmodSync(target, 0o644);
+// Read the copy back and confirm it is byte-for-byte the picture we
+// meant to hand in: a partial or stale file in /output would be graded
+// as the entry, so a mismatch fails the run loudly instead of silently
+// submitting the wrong bytes.
+const written = readFileSync(target);
+if (!written.equals(bytes)) {
+  throw new Error(`main.ts: ${target} does not match ${IMAGE} after copying`);
+}
 console.log(`main.ts: wrote ${target} (${bytes.length} bytes)`);
 
 // The PNG's own header, read straight from its first bytes: the 8-byte
